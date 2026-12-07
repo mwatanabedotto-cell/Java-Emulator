@@ -1,0 +1,21 @@
+// Núcleo del emulador: API MIDP/CLDC + runtime. Java puro, sin AWT,
+// para poder reutilizarse en Android.
+plugins { id 'java-library' }
+
+java { toolchain { languageVersion = JavaLanguageVersion.of(21) } }
+tasks.withType(JavaCompile).configureEach {
+    options.release = 8
+    options.encoding = 'UTF-8'
+    options.compilerArgs += ['-Xlint:-options']
+}
+
+dependencies {
+    testImplementation 'org.junit.jupiter:junit-jupiter:5.10.2'
+    testRuntimeOnly 'org.junit.platform:junit-platform-launcher'
+}
+
+test {
+    useJUnitPlatform()
+    dependsOn ':sample:jar'
+    systemProperty 'sample.jar', rootProject.file('sample/build/libs/demo-midlet.jar').absolutePath
+}

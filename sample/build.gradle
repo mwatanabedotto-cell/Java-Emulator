@@ -1,0 +1,25 @@
+// Juego MIDlet de ejemplo, compilado contra la API del núcleo y empaquetado
+// como un .jar J2ME normal (la API NO se incluye dentro del .jar).
+plugins { id 'java' }
+
+java { toolchain { languageVersion = JavaLanguageVersion.of(21) } }
+tasks.withType(JavaCompile).configureEach {
+    options.release = 8
+    options.compilerArgs += ['-Xlint:-options']
+}
+
+dependencies { compileOnly project(':core') }
+
+jar {
+    archiveFileName = 'demo-midlet.jar'
+    manifest {
+        attributes(
+            'MIDlet-Name': 'Demo JEmu',
+            'MIDlet-Vendor': 'JEmu',
+            'MIDlet-Version': '1.0',
+            'MIDlet-1': 'Demo JEmu, /icon.png, demo.DemoMIDlet',
+            'MicroEdition-Profile': 'MIDP-2.0',
+            'MicroEdition-Configuration': 'CLDC-1.1'
+        )
+    }
+}

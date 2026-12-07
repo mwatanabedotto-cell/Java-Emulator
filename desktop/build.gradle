@@ -1,0 +1,26 @@
+plugins { id 'application' }
+
+java { toolchain { languageVersion = JavaLanguageVersion.of(21) } }
+tasks.withType(JavaCompile).configureEach {
+    options.release = 11
+    options.encoding = 'UTF-8'
+}
+
+dependencies { implementation project(':core') }
+
+application {
+    mainClass = 'jemu.desktop.Main'
+    applicationName = 'jemu'
+    // Algunos .jar ofuscados no pasan el verificador moderno de bytecode.
+    applicationDefaultJvmArgs = ['-XX:+UnlockDiagnosticVMOptions', '-XX:-BytecodeVerificationRemote', '-Dsun.java2d.uiScale=1']
+}
+
+// Un único .jar ejecutable con el núcleo incluido: java -jar jemu-desktop.jar
+tasks.register('fatJar', Jar) {
+    archiveFileName = 'jemu-desktop.jar'
+    manifest { attributes 'Main-Class': 'jemu.desktop.Main' }
+    from sourceSets.main.output
+    dependsOn configurations.runtimeClasspath
+    from { configurations.runtimeClasspath.findAll { it.name.endsWith('jar') }.collect { zipTree(it) } }
+    duplicatesStrategy = DuplicatesStrategy.EXCLUDE
+}
